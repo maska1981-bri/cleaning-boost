@@ -49,6 +49,7 @@ urlpatterns = [
     path("", include("accounting.urls")),
     path("employee-hours/", include("employee_hours.urls")),
     path("laundry/", include("laundry.urls")),
+    path("programma-lavori/", include("work_program.urls")),
 ]
 
 if settings.DEBUG:

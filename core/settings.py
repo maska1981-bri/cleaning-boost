@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "employee_hours",
     "laundry",
     "cloudinary",
+    "work_program",
 ]
 
 MIDDLEWARE = [

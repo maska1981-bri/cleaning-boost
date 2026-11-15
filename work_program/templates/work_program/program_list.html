@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Programma lavori - Cleaning Boost</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #243247;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183153;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        input[type="date"] {
+            padding: 12px;
+            border: 1px solid #ccd5df;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            background: #1677d2;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-left: 10px;
+        }
+
+        button:hover {
+            background: #105ca5;
+        }
+
+        .program {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e5e9ef;
+        }
+
+        .program:last-child {
+            border-bottom: none;
+        }
+
+        a {
+            color: #1677d2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "includes/topbar.html" %}
+
+<div class="container">
+
+    <a href="{% url 'calendar' %}" class="back-link">
+        ← Torna al calendario
+    </a>
+
+    <h1>📋 Programma lavori</h1>
+
+    <div class="card">
+
+        <h2>Genera un nuovo programma</h2>
+
+        <p>
+            Seleziona una data per recuperare automaticamente
+            le pulizie previste e i dipendenti assegnati.
+        </p>
+
+        <form method="post" action="{% url 'generate_work_program' %}">
+            {% csrf_token %}
+
+            <label for="date">Data del programma</label>
+
+            <input
+                type="date"
+                id="date"
+                name="date"
+                value="{{ tomorrow|date:'Y-m-d' }}"
+                required
+            >
+
+            <button type="submit">
+                Genera programma lavori
+            </button>
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Programmi salvati</h2>
+
+        {% for program in programs %}
+
+            <div class="program">
+
+                <span>
+                    📅 {{ program.date|date:"d/m/Y" }}
+                </span>
+
+                <a href="{% url 'work_program_detail' program.id %}">
+                    Apri programma →
+                </a>
+
+            </div>
+
+        {% empty %}
+
+            <p class="empty">
+                Nessun programma ancora creato.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

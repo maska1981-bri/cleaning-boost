@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Programma lavori - Cleaning Boost</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+            color: #243247;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183153;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .cleaning-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #183153;
+            margin-bottom: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input[type="number"],
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ccd5df;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .employees {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .employee-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: normal;
+        }
+
+        .section {
+            margin-top: 20px;
+        }
+
+        button {
+            background: #1677d2;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #105ca5;
+        }
+
+        a {
+            color: #1677d2;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            color: #777;
+        }
+
+        .save-bar {
+            position: sticky;
+            bottom: 0;
+            background: #f4f6f9;
+            padding: 15px 0;
+            text-align: right;
+        }
+
+        /* =====================================
+   PROGRAMMA LAVORI - VERSIONE COMPATTA
+   ===================================== */
+
+/* Riduce lo spazio generale della pagina */
+body {
+    padding: 15px;
+}
+
+/* Riquadri degli appartamenti più compatti */
+.card {
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+}
+
+/* Titolo appartamento */
+.cleaning-title {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+/* Riduce la distanza tra le sezioni */
+.section {
+    margin-top: 10px;
+}
+
+/* Etichette più compatte */
+label {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+/* Campi numerici più piccoli */
+input[type="number"] {
+    padding: 6px 8px;
+    font-size: 14px;
+}
+
+/* Campi note meno alti */
+textarea {
+    min-height: 48px;
+    padding: 7px 9px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Dipendenti più vicini tra loro */
+.employees {
+    gap: 6px 14px;
+    margin-top: 4px;
+}
+
+.employee-option {
+    gap: 4px;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* Ospiti e letti più ravvicinati */
+.grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Pulsante salva meno ingombrante */
+.save-bar {
+    padding: 8px 0;
+}
+
+/* Adattamento per smartphone */
+@media (max-width: 600px) {
+    .card {
+        padding: 12px;
+    }
+
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .grid label {
+        font-size: 11px;
+    }
+
+    .grid input {
+        font-size: 13px;
+        padding: 6px;
+    }
+
+    .cleaning-title {
+        font-size: 16px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+{% include "includes/topbar.html" %}
+
+<div class="container">
+
+    <a href="{% url 'work_program_list' %}" class="back-link">
+        ← Torna ai programmi
+    </a>
+
+    <h1>📋 Programma lavori</h1>
+
+    <h2>{{ program.date|date:"l d/m/Y" }}</h2>
+
+<div style="margin-bottom:20px;">
+    <a
+        href="{% url 'download_work_program_pdf' program.id %}"
+        style="
+            display:inline-block;
+            background:#198754;
+            color:white;
+            padding:13px 22px;
+            border-radius:8px;
+            text-decoration:none;
+            font-size:15px;
+            font-weight:bold;
+        "
+    >
+        📄 Scarica PDF
+    </a>
+</div>
+
+<div class="card">
+    <form
+        method="post"
+        action="{% url 'update_booking_data' program.id %}"
+        onsubmit="return confirm('Vuoi aggiornare il programma con le nuove pulizie e i dati delle prenotazioni? Le modifiche manuali a ospiti e letti saranno sostituite.');"
+    >
+        {% csrf_token %}
+
+        <button type="submit">
+            🔄 Aggiorna programma lavori
+        </button>
+    </form>
+
+    <p style="font-size:13px; color:#666; margin-bottom:0;">
+        Recupera le nuove pulizie dal calendario e aggiorna ospiti e letti
+        delle prenotazioni successive.
+        Le note e i dipendenti già assegnati nel programma non verranno modificati.
+    </p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+        {% for entry in entries %}
+
+            <div class="card">
+
+                <div class="cleaning-title"
+     style="display:flex; align-items:center; gap:12px;">
+
+    <input
+        type="number"
+        name="position_{{ entry.id }}"
+        value="{{ entry.position|add:1 }}"
+        min="1"
+        style="
+            width:65px;
+            padding:7px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            font-size:16px;
+            font-weight:bold;
+            text-align:center;
+        "
+    >
+
+    <span>
+        🏠
+        {% if entry.cleaning %}
+            {{ entry.cleaning.apartment.name }}
+        {% else %}
+            Pulizia non più disponibile
+        {% endif %}
+    </span>
+
+</div>
+
+                <div class="section">
+
+                    <label>Dipendenti assegnati</label>
+
+                    <div class="employees">
+
+                        {% for employee in employees %}
+
+                            <label class="employee-option">
+
+    <input
+        type="checkbox"
+        name="employees_{{ entry.id }}"
+        value="{{ employee.id }}"
+        {% if employee in entry.employees.all %}checked{% endif %}
+    >
+
+    <span
+        style="
+            background-color: {{ employee.color }};
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 13px;
+            display: inline-block;
+        "
+    >
+        {{ employee.name }}
+    </span>
+
+</label>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <div class="section">
+
+                    <div class="grid">
+
+                        <div>
+                            <label for="people_{{ entry.id }}">
+                                Numero ospiti
+                            </label>
+
+                            <input
+                                type="number"
+                                id="people_{{ entry.id }}"
+                                name="people_count_{{ entry.id }}"
+                                value="{{ entry.people_count|default_if_none:'' }}"
+                                min="0"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="double_{{ entry.id }}">
+                                Letti matrimoniali
+                            </label>
+
+                            <input
+                                type="number"
+                                id="double_{{ entry.id }}"
+                                name="double_beds_{{ entry.id }}"
+                                value="{{ entry.double_beds|default_if_none:'' }}"
+                                min="0"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="single_{{ entry.id }}">
+                                Letti singoli
+                            </label>
+
+                            <input
+                                type="number"
+                                id="single_{{ entry.id }}"
+                                name="single_beds_{{ entry.id }}"
+                                value="{{ entry.single_beds|default_if_none:'' }}"
+                                min="0"
+                            >
+                        </div>
+
+                    </div>
+
+                </div>
+
+                                {% if entry.cleaning and entry.cleaning.apartment.operational_notes %}
+
+                    <div class="section" style="padding:10px 15px;">
+
+                        <div style="
+                            background:#f0f7ff;
+                            border-left:4px solid #2471a3;
+                            padding:10px 14px;
+                            border-radius:6px;
+                            font-size:13px;
+                            line-height:1.4;
+                        ">
+
+                            <strong>📌 Note operative immobile:</strong>
+
+                            <div style="margin-top:5px;">
+                                {{ entry.cleaning.apartment.operational_notes|linebreaksbr }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+                <div class="section">
+
+                    <label for="notes_{{ entry.id }}">
+                        Note per questa pulizia
+                    </label>
+
+                    <textarea
+                        id="notes_{{ entry.id }}"
+                        name="notes_{{ entry.id }}"
+                        placeholder="Inserisci eventuali istruzioni..."
+                    >{{ entry.notes }}</textarea>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="card">
+                <p class="empty">
+                    Non risultano pulizie programmate per questa giornata.
+                </p>
+            </div>
+
+        {% endfor %}
+
+        <div class="card">
+
+            <h3>📝 Note generali della giornata</h3>
+
+            <textarea
+                name="general_notes"
+                placeholder="Inserisci comunicazioni valide per tutti i dipendenti..."
+            >{{ program.general_notes }}</textarea>
+
+        </div>
+
+        <div class="save-bar">
+            <button type="submit">
+                💾 Salva programma lavori
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>
