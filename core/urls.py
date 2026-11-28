@@ -50,6 +50,7 @@ urlpatterns = [
     path("employee-hours/", include("employee_hours.urls")),
     path("laundry/", include("laundry.urls")),
     path("programma-lavori/", include("work_program.urls")),
+    path("immobili/", include("apartments.urls")),
 ]
 
 if settings.DEBUG:

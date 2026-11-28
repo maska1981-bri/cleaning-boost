@@ -1,5 +1,8 @@
 from django.contrib import admin
-from .models import Apartment, ApartmentPhoto
+from django.urls import reverse
+from django.utils.html import format_html
+
+from .models import Apartment, ApartmentPhoto, ApartmentLink
 
 
 class ApartmentPhotoInline(admin.TabularInline):
@@ -9,13 +12,28 @@ class ApartmentPhotoInline(admin.TabularInline):
     readonly_fields = ("created_at",)
 
 
+class ApartmentLinkInline(admin.TabularInline):
+    model = ApartmentLink
+    extra = 1
+    fields = (
+        "title",
+        "link_type",
+        "url",
+        "description",
+        "position",
+    )
+
+
 @admin.register(Apartment)
 class ApartmentAdmin(admin.ModelAdmin):
-    inlines = [ApartmentPhotoInline]
+    inlines = [ApartmentPhotoInline, ApartmentLinkInline]
+
+    readonly_fields = ("pdf_button",)
 
     list_display = (
         "code",
         "name",
+        "pdf_button",
         "customer",
         "property_type",
         "is_active",
@@ -43,6 +61,7 @@ class ApartmentAdmin(admin.ModelAdmin):
     )
 
     fields = (
+        "pdf_button",
         "customer",
         ("code", "name"),
         ("property_type", "is_active"),
@@ -56,9 +75,53 @@ class ApartmentAdmin(admin.ModelAdmin):
         "default_extra_cost",
     )
 
+    @admin.display(description="Scheda immobile")
+    def pdf_button(self, obj):
+
+        if not obj or not obj.pk:
+            return "Salva prima l'immobile."
+
+        url = reverse("apartments:apartment_pdf", args=[obj.pk])
+
+        return format_html(
+            '<a href="{}" style="'
+            "display:inline-block;"
+            "background:#198754;"
+            "color:#ffffff;"
+            "padding:10px 16px;"
+            "border-radius:6px;"
+            "text-decoration:none;"
+            "font-weight:bold;"
+            "white-space:nowrap;"
+            '">📄 Crea scheda immobile PDF</a>',
+            url,
+        )
+
 
 @admin.register(ApartmentPhoto)
 class ApartmentPhotoAdmin(admin.ModelAdmin):
     list_display = ("apartment", "caption", "created_at")
     list_filter = ("apartment",)
     search_fields = ("apartment__name", "apartment__code", "caption")
+
+
+@admin.register(ApartmentLink)
+class ApartmentLinkAdmin(admin.ModelAdmin):
+    list_display = (
+        "apartment",
+        "title",
+        "link_type",
+        "position",
+    )
+
+    list_filter = (
+        "link_type",
+        "apartment",
+    )
+
+    search_fields = (
+        "apartment__name",
+        "apartment__code",
+        "title",
+        "description",
+    )
